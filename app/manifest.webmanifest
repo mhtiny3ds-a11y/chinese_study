@@ -1,0 +1,16 @@
+{
+  "name": "ZhùLǐ 助理 · Tiếng Trung cho Trợ lý Kỹ thuật",
+  "short_name": "ZhùLǐ",
+  "description": "Lộ trình 24 tuần học tiếng Trung cho Trợ lý Giám đốc Kỹ thuật & Vận hành.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF5E4",
+  "theme_color": "#D7263D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZhùLǐ 助理 · Tiếng Trung cho Trợ lý Kỹ thuật & Vận hành</title>
+<meta name="description" content="ZhùLǐ: lộ trình 24 tuần, 50 phút mỗi ngày học tiếng Trung cho người đi làm hướng tới vị trí Trợ lý Giám đốc Kỹ thuật / Vận hành tại nhà máy, công ty xây dựng Trung Quốc. Miễn phí.">
+<meta name="theme-color" content="#D7263D">
+<meta property="og:title" content="ZhùLǐ 助理 · Tiếng Trung cho Trợ lý Kỹ thuật & Vận hành">
+<meta property="og:description" content="24 tuần · 50 phút/ngày · 321 thuật ngữ xây dựng, nhà xưởng, QA/QC, mua hàng · luyện họp với Giám đốc người Trung Quốc.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Font Baloo 2 & Nunito — SIL Open Font License 1.1 (xem OFL-fonts.txt) */
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(app/fonts/baloo2-normal-600-800-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(app/fonts/baloo2-normal-600-800-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(app/fonts/baloo2-normal-600-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-weight:500 800;font-display:swap;src:url(app/fonts/nunito-normal-500-800-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Nunito';font-weight:500 800;font-display:swap;src:url(app/fonts/nunito-normal-500-800-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito';font-weight:500 800;font-display:swap;src:url(app/fonts/nunito-normal-500-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#FFF5E4; --bg-2:#FCE9CC; --surface:#FFFFFF; --line:#EBD8BC;
+  --ink:#2B1D14; --ink-2:#6E5848; --ink-3:#A08B79;
+  --red:#D7263D; --gold:#F5A524; --gold-soft:#FFE7B3; --jade:#1F9E78; --jade-soft:#D7F1E7; --sky:#3B82C4; --plum:#7C5CC4;
+  --dark:#2A0E12;
+  --shadow:0 2px 0 rgba(84,52,20,.08),0 18px 40px -22px rgba(84,52,20,.45);
+  --fd:'Baloo 2','Nunito',system-ui,sans-serif; --fb:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fz:'PingFang SC','Hiragino Sans GB','Noto Sans SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1B1310; --bg-2:#241A15; --surface:#2A1F19; --line:#4A3829; --ink:#FBEFDF; --ink-2:#D3BFAB; --ink-3:#9C8573;
+  --red:#FF5468; --gold:#FFC24D; --gold-soft:#4A3716; --jade:#3CC79A; --jade-soft:#173B30; --sky:#6AA8E6; --plum:#A88CF0; --dark:#120A08;
+  --shadow:0 2px 0 rgba(0,0,0,.35),0 18px 40px -22px rgba(0,0,0,.8); color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{margin:0;font-family:var(--fd);line-height:1.12;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.zh{font-family:var(--fz);font-weight:600}
+.hl{color:var(--red)}
+.eyebrow{display:inline-block;background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 35%,var(--ink));font-family:var(--fd);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:16px;font-family:var(--fd);font-weight:800;font-size:18px;text-decoration:none;background:var(--red);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 65%,#000);transition:transform .08s,filter .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--red) 65%,#000)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.sm{min-height:42px;font-size:15px;padding:0 16px;border-radius:12px}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--fd);font-weight:800;font-size:23px}
+.logo i{width:40px;height:40px;border-radius:12px;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-family:var(--fz);font-size:23px;box-shadow:0 3px 0 color-mix(in srgb,var(--red) 65%,#000)}
+.logo b{color:var(--red)}
+nav.top .links{display:flex;gap:22px;margin-left:auto;font-weight:800;font-size:15px}
+nav.top .links a{text-decoration:none;color:var(--ink-2)}
+nav.top .links a:hover{color:var(--red)}
+@media (max-width:860px){nav.top .links{display:none}nav.top .btn{margin-left:auto}}
+/* hero */
+.hero{padding:64px 0 72px;position:relative;overflow:hidden}
+.hero::before{content:"助";position:absolute;right:-60px;top:-40px;font-family:var(--fz);font-size:520px;line-height:1;color:color-mix(in srgb,var(--red) 6%,transparent);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;position:relative}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.01em;margin:16px 0 18px}
+.hero .lead{font-size:19px;color:var(--ink-2);font-weight:600;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px}
+.facts div b{display:block;font-family:var(--fd);font-size:30px;line-height:1;color:var(--red)}
+.facts div span{font-size:14px;font-weight:700;color:var(--ink-3)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:36px}}
+/* điện thoại mô phỏng */
+.phone{width:min(330px,100%);margin:0 auto;background:var(--bg);border:10px solid var(--ink);border-radius:44px;padding:18px 14px;box-shadow:0 30px 60px -30px rgba(60,20,10,.6);display:flex;flex-direction:column;gap:12px;transform:rotate(2deg)}
+.phone .world{border-radius:20px;padding:14px;background:var(--red);color:#fff}
+.phone .world small{font-weight:800;opacity:.9;font-size:12px}
+.phone .world b{display:block;font-family:var(--fd);font-size:20px;line-height:1.1}
+.phone .card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px}
+.phone .ck{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.phone .ck i{width:18px;height:18px;border-radius:6px;border:2px solid var(--line);flex:none;font-style:normal;display:grid;place-items:center;font-size:11px;color:#fff}
+.phone .ck.on i{background:var(--jade);border-color:var(--jade)}
+.phone .bub{display:flex;gap:8px;align-items:flex-end}
+.phone .bub span.a{font-size:24px}
+.phone .bub div{background:var(--surface);border:2px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 10px;font-size:13px;font-weight:700}
+.phone .bub div .zh{font-size:17px;display:block}
+.phone .bub div .py{color:var(--red);font-size:12px;font-weight:800}
+.phone .tabs{display:flex;justify-content:space-around;border-top:2px solid var(--line);padding-top:8px;font-size:11px;font-weight:800;color:var(--ink-3);text-align:center}
+.phone .tabs span{display:flex;flex-direction:column;align-items:center}
+.phone .tabs span.on{color:var(--red)}
+/* sections */
+section{padding:80px 0}
+.sh{text-align:center;max-width:720px;margin:0 auto 44px}
+.sh h2{font-size:clamp(30px,4.2vw,44px);font-weight:800;margin:12px 0}
+.sh p{color:var(--ink-2);font-weight:600}
+.alt{background:var(--bg-2)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media (max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.grid3,.grid4,.grid2{grid-template-columns:1fr}}
+.box{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.box .ic{font-size:34px;line-height:1}
+.box h3{font-size:21px;margin:12px 0 8px}
+.box p{color:var(--ink-2);font-weight:600;font-size:16px}
+/* vấn đề */
+.pairs{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.pair{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 26px;text-align:center;box-shadow:var(--shadow);min-width:150px}
+.pair .zh{font-size:46px;display:block;line-height:1.1}
+.pair b{font-family:var(--fd);font-size:24px;color:var(--red)}
+.pair span{display:block;font-weight:700;color:var(--ink-2)}
+.ne{font-family:var(--fd);font-size:48px;font-weight:800;align-self:center;color:var(--ink-3)}
+/* lộ trình */
+.phase{border-radius:24px;padding:26px;color:#fff;background:var(--c);position:relative;overflow:hidden}
+.phase::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.13)}
+.phase .wk{font-weight:800;opacity:.9;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.phase h3{font-size:24px;margin:6px 0 10px}
+.phase p{font-weight:600;font-size:15px;opacity:.95}
+.phase ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.phase li{background:rgba(255,255,255,.18);border-radius:10px;padding:2px 9px;font-size:13px;font-weight:700}
+/* lịch ngày */
+.day{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:720px){.day{grid-template-columns:1fr}}
+.slot{border-radius:24px;padding:26px;background:var(--surface);border:2px solid var(--line);box-shadow:var(--shadow)}
+.slot .t{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.slot .t span{font-size:40px}
+.slot .t b{font-family:var(--fd);font-size:24px;display:block;line-height:1.1}
+.slot .t small{font-weight:800;color:var(--ink-3)}
+.slot ol{margin:0;padding-left:22px;font-weight:600;color:var(--ink-2)}
+.slot li{margin:6px 0}
+/* thuật ngữ */
+.terms{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.terms{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.terms{grid-template-columns:1fr}}
+.term h3{font-size:18px;margin-bottom:10px}
+.term .chips{display:flex;flex-wrap:wrap;gap:6px}
+.term .chips span{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:2px 9px;font-size:14px;font-weight:700}
+.term .chips span .zh{font-size:15px}
+/* bước */
+.dark{background:var(--dark);color:#FBEFDF}
+.dark .sh p{color:#D3BFAB}
+.step{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:22px;padding:24px}
+.step .no{font-family:var(--fd);font-size:46px;font-weight:800;color:#FFC24D;line-height:1}
+.step h3{font-size:21px;margin:10px 0 6px}
+.step p{color:#D3BFAB;font-weight:600;font-size:16px}
+.step a{color:#FF8A9A;font-weight:800}
+/* faq */
+details{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:12px}
+summary{font-family:var(--fd);font-weight:800;font-size:19px;cursor:pointer}
+details p{margin-top:10px;color:var(--ink-2);font-weight:600}
+.final{text-align:center}
+.final h2{font-size:clamp(32px,5vw,52px);margin:14px 0}
+footer{padding:36px 0 48px;border-top:2px solid var(--line);color:var(--ink-3);font-weight:700;font-size:14px;text-align:center}
+footer a{color:var(--ink-2)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Điều hướng chính"><div class="wrap">
+  <a class="logo" href="#"><i>助</i>Zhù<b>Lǐ</b></a>
+  <div class="links"><a href="#roadmap">Lộ trình</a><a href="#daily">50 phút/ngày</a><a href="#features">Tính năng</a><a href="#terms">Thuật ngữ</a><a href="#faq">Hỏi đáp</a></div>
+  <a class="btn sm" data-app href="app/">Vào học</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow">Miễn phí · Cho người đi làm</span>
+    <h1>Tiếng Trung cho <span class="hl">Trợ lý Giám đốc Kỹ thuật & Vận hành</span></h1>
+    <p class="lead">Lộ trình 24 tuần, mỗi ngày 50 phút, đưa kinh nghiệm xây dựng – nhà xưởng của bạn thành ngôn ngữ làm việc với sếp người Trung Quốc: giao việc, báo cáo tiến độ, giải trình, dịch họp giao ban.</p>
+    <div class="cta"><a class="btn" data-app="#register" href="app/#register">Bắt đầu lộ trình →</a><a class="btn ghost" data-app="#guest" href="app/#guest">Học thử ngay</a></div>
+    <div class="facts"><div><b>24</b><span>tuần · 4 giai đoạn</span></div><div><b>321</b><span>thuật ngữ công việc</span></div><div><b>50′</b><span>mỗi ngày · sáng + tối</span></div><div><b>8</b><span>tình huống họp thật</span></div></div>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="world"><small>TUẦN 6/24 · ĐIỀU PHỐI CÔNG VIỆC</small><b>Tiến độ & thời hạn</b></div>
+    <div class="card"><div class="ck on"><i>✓</i>☀️ Ôn 12 thẻ từ đến hạn</div><div class="ck on" style="margin-top:6px"><i>✓</i>☀️ Shadowing: Giao việc & xác nhận</div><div class="ck" style="margin-top:6px"><i></i>🌙 Bài mới · gõ 7 câu · họp với sếp</div></div>
+    <div class="bub"><span class="a">👨‍💼</span><div><span class="zh">屋面工程能按时完成吗？</span><span class="py">Wūmiàn gōngchéng néng ànshí wánchéng ma?</span></div></div>
+    <div class="bub" style="flex-direction:row-reverse"><span class="a">🙋</span><div style="border-radius:16px 16px 4px 16px"><span class="zh">现在滞后两天，周末加班赶工。</span><span class="py">Hiện chậm 2 ngày, cuối tuần tăng ca.</span></div></div>
+    <div class="tabs"><span class="on">🏠<br>Hôm nay</span><span>🗺️<br>Lộ trình</span><span>🔁<br>Ôn tập</span><span>💼<br>Phòng họp</span><span>👤<br>Tôi</span></div>
+  </div>
+</div></header>
+
+<section class="alt"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Vì sao bắt đầu từ Pinyin</span><h2>Sai một thanh, <span class="hl">sai cả đơn hàng</span></h2><p>Trong nhà máy, "mua" và "bán" chỉ khác nhau một thanh điệu. Giai đoạn 1 luyện tai và miệng để người Trung Quốc hiểu bạn ngay từ câu đầu.</p></div>
+  <div class="pairs">
+    <div class="pair"><span class="zh">买</span><b>mǎi</b><span>mua</span></div><div class="ne">≠</div><div class="pair"><span class="zh">卖</span><b>mài</b><span>bán</span></div>
+    <div class="pair"><span class="zh">停</span><b>tíng</b><span>dừng (máy)</span></div><div class="ne">≠</div><div class="pair"><span class="zh">听</span><b>tīng</b><span>nghe</span></div>
+  </div>
+  <div class="grid3">
+    <div class="box reveal"><div class="ic">🎵</div><h3>Thanh điệu & bảng âm</h3><p>23 thanh mẫu, 35 vận mẫu có phát âm mẫu, mẹo đọc theo âm tiếng Việt, bài kiểm tra tai với cặp âm dễ nhầm.</p></div>
+    <div class="box reveal"><div class="ic">🔀</div><h3>Biến điệu 不 / 一</h3><p>不是 bú shì, 一个 yí gè, 一天 yì tiān… quiz riêng để nói tự nhiên như người bản xứ.</p></div>
+    <div class="box reveal"><div class="ic">🔢</div><h3>Số, tiền, đơn vị, ngày giờ</h3><p>Phản xạ 一千二百方, 一百八十万越南盾, 百分之八十, 下午三点半 — những con số có mặt trong mọi báo cáo.</p></div>
+  </div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Lộ trình 24 tuần</span><h2>Bốn giai đoạn, <span class="hl">đúng việc của trợ lý</span></h2><p>Mỗi tuần một bài: từ vựng, câu mẫu, hội thoại với Giám đốc, gõ câu và luyện nói. Bài mở theo tuần của bạn.</p></div>
+  <div class="grid2">
+    <div class="phase reveal" style="--c:#D7263D"><div class="wk">Giai đoạn 1 · Tuần 1–4</div><h3>🎧 Pinyin & phản xạ tai</h3><p>Không "mù âm", không nói sai thanh. Thuộc số đếm, ngày tháng, giờ giấc, đơn vị đo, tiền tệ. Cài bàn phím Pinyin từ tuần 2.</p><ul><li>Thanh điệu</li><li>Biến điệu 不/一</li><li>Số & tiền</li><li>Ngày giờ</li></ul></div>
+    <div class="phase reveal" style="--c:#3B82C4"><div class="wk">Giai đoạn 2 · Tuần 5–10</div><h3>📋 Điều phối công việc</h3><p>Động từ mệnh lệnh, báo cáo, trạng thái: giao việc & xác nhận, tiến độ & thời hạn, báo cáo & giải trình, họp giao ban, giấy tờ.</p><ul><li class="zh">安排 · 负责 · 配合</li><li class="zh">落实 · 确认</li><li class="zh">按时 · 延期 · 交付</li><li class="zh">需要审批</li></ul></div>
+    <div class="phase reveal" style="--c:#1F9E78"><div class="wk">Giai đoạn 3 · Tuần 11–18</div><h3>🏗️ Kỹ thuật · Xây dựng · Nhà máy</h3><p>Biến kinh nghiệm thực tế thành ngôn ngữ chuyên ngành: bản vẽ, kết cấu, hoàn thiện, an toàn, thiết bị, PCCC, QA/QC, mua hàng & nhà thầu phụ.</p><ul><li class="zh">施工图 · 钢结构</li><li class="zh">验收 · 增项</li><li class="zh">设备故障 · 产能</li><li class="zh">整改 · 报价</li></ul></div>
+    <div class="phase reveal" style="--c:#7C5CC4"><div class="wk">Giai đoạn 4 · Tuần 19–24</div><h3>🎯 Dịch họp giao ban & ứng tuyển</h3><p>Nghe – tóm tắt 3 ý, dịch hai chiều tình huống thật, 5S / ISO / thủ tục nhà máy FDI, 企业微信 · 钉钉 · WPS, phỏng vấn.</p><ul><li>Vấn đề – Nguyên nhân – Xử lý</li><li>Giải trình chậm tiến độ</li><li>Đổi vật tư</li><li>Kiểm tra PCCC</li></ul></div>
+  </div>
+</div></section>
+
+<section id="daily" class="alt"><div class="wrap">
+  <div class="sh"><span class="eyebrow">50 phút mỗi ngày</span><h2>Khớp nhịp <span class="hl">người đi làm</span></h2><p>Chia nhỏ để không bị ngợp. App tự xếp việc cho từng buổi, đếm phút học và nhắc giờ qua lịch điện thoại.</p></div>
+  <div class="day">
+    <div class="slot reveal"><div class="t"><span>☀️</span><div><b>20 phút buổi sáng</b><small>8h30 – 8h50 · trước giờ làm việc</small></div></div>
+      <ol><li>Ôn thẻ từ đến hạn (lặp lại ngắt quãng 1 → 60 ngày).</li><li>Nghe lại hội thoại, từ vựng bài hôm trước.</li><li>Shadowing: nói to theo giọng mẫu để mở khẩu hình, chấm phát âm bằng micro.</li></ol></div>
+    <div class="slot reveal"><div class="t"><span>🌙</span><div><b>30 phút buổi tối</b><small>20h30 – 21h00 · sau việc gia đình</small></div></div>
+      <ol><li>Học bài mới: thẻ từ + 10 câu luyện tập.</li><li>Gõ Pinyin 5–10 câu gắn với công việc kỹ thuật / vận hành.</li><li>Đóng vai: "Giám đốc người Trung Quốc" hỏi – bạn trả lời, hoặc chép lời nhắc sang ChatGPT / Claude / Gemini.</li></ol></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Tính năng</span><h2>Học để <span class="hl">dùng ngay ở công trường</span></h2></div>
+  <div class="grid4">
+    <div class="box reveal"><div class="ic">📖</div><h3>Thẻ từ có giọng đọc</h3><p>Chữ Hán, pinyin, nghĩa, câu ví dụ trong ngữ cảnh nhà máy. Nghe thường, nghe chậm.</p></div>
+    <div class="box reveal"><div class="ic">🎯</div><h3>10 dạng bài luyện</h3><p>Nghe – chọn, dịch hai chiều, gõ pinyin có kiểm tra thanh điệu, sắp xếp câu.</p></div>
+    <div class="box reveal"><div class="ic">🎤</div><h3>Shadowing & chấm nói</h3><p>Nói vào micro, app tô xanh/đỏ từng chữ khớp với câu mẫu.</p></div>
+    <div class="box reveal"><div class="ic">⌨️</div><h3>Gõ câu bằng Pinyin</h3><p>Nhìn nghĩa tiếng Việt, gõ chữ Hán bằng bàn phím điện thoại / máy tính, chấm từng chữ.</p></div>
+    <div class="box reveal"><div class="ic">💼</div><h3>Phòng họp</h3><p>8 tình huống: chậm tiến độ, đổi vật tư, kiểm tra PCCC, sự cố dây chuyền, phỏng vấn…</p></div>
+    <div class="box reveal"><div class="ic">🤖</div><h3>Đóng vai với AI</h3><p>Lời nhắc soạn sẵn theo từ vựng tuần, để AI làm "王总" hỏi và sửa lỗi cho bạn.</p></div>
+    <div class="box reveal"><div class="ic">🔁</div><h3>Ôn tập ngắt quãng</h3><p>Từ đã học tự quay lại đúng lúc sắp quên. 5 phút mỗi sáng giữ được vốn từ.</p></div>
+    <div class="box reveal"><div class="ic">☁️</div><h3>Đồng bộ đám mây</h3><p>Đăng nhập Google / email, tiến độ lưu trên Firebase. Sáng học điện thoại, tối học máy tính.</p></div>
+  </div>
+</div></section>
+
+<section id="terms" class="alt"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Từ điển ngành</span><h2><span class="hl">321 thuật ngữ</span> trợ lý cần nói hằng ngày</h2><p>Chọn lọc theo 4 mảng mà Trợ lý Giám đốc Kỹ thuật / Vận hành tiếp xúc nhiều nhất.</p></div>
+  <div class="terms">
+    <div class="box term reveal"><h3>🏗️ Xây dựng & kết cấu</h3><div class="chips"><span><span class="zh">施工图</span> bản vẽ thi công</span><span><span class="zh">平面图</span> mặt bằng</span><span><span class="zh">钢结构</span> kết cấu thép</span><span><span class="zh">地基</span> nền móng</span><span><span class="zh">验收</span> nghiệm thu</span><span><span class="zh">增项</span> phát sinh</span></div></div>
+    <div class="box term reveal"><h3>🏭 Nhà xưởng & thiết bị</h3><div class="chips"><span><span class="zh">生产线</span> dây chuyền</span><span><span class="zh">维修保养</span> bảo trì</span><span><span class="zh">设备故障</span> sự cố</span><span><span class="zh">消防</span> PCCC</span><span><span class="zh">产能</span> công suất</span><span><span class="zh">物料损耗</span> hao hụt</span></div></div>
+    <div class="box term reveal"><h3>✅ Chất lượng QA/QC</h3><div class="chips"><span><span class="zh">技术标准</span> tiêu chuẩn</span><span><span class="zh">公差</span> dung sai</span><span><span class="zh">不合格品</span> hàng lỗi</span><span><span class="zh">整改</span> khắc phục</span><span><span class="zh">抽检</span> kiểm xác suất</span><span><span class="zh">返工</span> làm lại</span></div></div>
+    <div class="box term reveal"><h3>🤝 Mua hàng & nhà thầu</h3><div class="chips"><span><span class="zh">报价</span> báo giá</span><span><span class="zh">合同</span> hợp đồng</span><span><span class="zh">分包商</span> thầu phụ</span><span><span class="zh">交货期</span> hạn giao</span><span><span class="zh">付款</span> thanh toán</span><span><span class="zh">预算</span> dự toán</span></div></div>
+  </div>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Bắt đầu</span><h2>Ba bước để vào lộ trình</h2><p>Không cần cài đặt. Mở bằng trình duyệt trên điện thoại hoặc máy tính.</p></div>
+  <div class="grid3">
+    <div class="step reveal"><div class="no">01</div><h3>Đăng nhập</h3><p>Bằng Google hoặc email để lưu tiến độ trên đám mây. Hoặc học thử ngay, dữ liệu lưu trên máy.</p><a data-app="#register" href="app/#register">Tạo tài khoản →</a></div>
+    <div class="step reveal"><div class="no">02</div><h3>Đặt ngày bắt đầu & giờ học</h3><p>App xếp bài đúng tuần, tạo file lịch nhắc 8h30 và 20h30 hằng ngày cho điện thoại.</p></div>
+    <div class="step reveal"><div class="no">03</div><h3>Học 50 phút mỗi ngày</h3><p>Bấm "Bắt đầu buổi sáng" / "Bắt đầu buổi tối", app dẫn bạn qua từng bước của bài.</p></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Cài lên điện thoại</span><h2>Mở như một ứng dụng</h2></div>
+  <div class="grid2">
+    <div class="box reveal"><div class="ic">🤖</div><h3>Android (Chrome)</h3><p>Mở trang học → bấm ⋮ → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>. Giọng đọc: Cài đặt → Chuyển văn bản thành giọng nói → cài tiếng Trung (Giản thể).</p></div>
+    <div class="box reveal"><div class="ic">🍎</div><h3>iPhone (Safari)</h3><p>Mở trang học → bấm nút Chia sẻ → <b>Thêm vào MH chính</b>. Bàn phím: Cài đặt → Bàn phím → Thêm → Tiếng Trung giản thể (Bính âm).</p></div>
+  </div>
+</div></section>
+
+<section id="faq" class="alt"><div class="wrap" style="max-width:820px">
+  <div class="sh"><span class="eyebrow">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div>
+  <details><summary>ZhùLǐ có mất phí không?</summary><p>Không. Miễn phí, không quảng cáo. Dữ liệu học của bạn lưu trên tài khoản Firebase, chỉ bạn đọc được.</p></details>
+  <details><summary>Tôi chưa biết chút tiếng Trung nào, có học được không?</summary><p>Được. Giai đoạn 1 bắt đầu từ thanh điệu và bảng Pinyin. Lộ trình viết cho người đi làm, mỗi ngày chỉ 50 phút chia hai buổi.</p></details>
+  <details><summary>Phát âm mẫu lấy từ đâu?</summary><p>App dùng giọng đọc tiếng Trung có sẵn trên điện thoại / máy tính (Google, Apple, Microsoft). Nếu chưa nghe được, cài thêm giọng tiếng Trung (Giản thể) trong cài đặt chuyển văn bản thành giọng nói.</p></details>
+  <details><summary>Chấm phát âm bằng micro hoạt động trên máy nào?</summary><p>Chrome trên Android và máy tính, Safari trên iPhone đời mới. Trình duyệt không hỗ trợ thì bạn vẫn shadowing bình thường, chỉ không có điểm.</p></details>
+  <details><summary>Đóng vai với AI làm thế nào?</summary><p>Trong tab Phòng họp hoặc mỗi bài, bấm "Chép lời nhắc" rồi dán vào ChatGPT, Claude hoặc Gemini. AI sẽ đóng vai Giám đốc 王总, hỏi theo từ vựng tuần đó và sửa câu cho bạn.</p></details>
+  <details><summary>Đổi điện thoại có mất dữ liệu không?</summary><p>Nếu đăng nhập thì không — tiến độ đồng bộ đám mây. Nếu học ở chế độ khách, vào Tôi → Tải file sao lưu, rồi khôi phục trên máy mới.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <span class="eyebrow">Sẵn sàng cho vị trí mới</span>
+  <h2>24 tuần nữa, <span class="hl">tự tin dịch buổi giao ban đầu tiên</span></h2>
+  <div class="cta" style="justify-content:center"><a class="btn" data-app="#register" href="app/#register">Bắt đầu lộ trình →</a><a class="btn ghost" data-app="#guest" href="app/#guest">Học thử ngay</a></div>
+</div></section>
+
+<footer><div class="wrap">ZhùLǐ <span class="zh">助理</span> · Học tiếng Trung cho Trợ lý Kỹ thuật & Vận hành · <a href="app/">Vào học</a><br>Font Baloo 2 & Nunito theo giấy phép SIL OFL 1.1 · Firebase JS SDK theo giấy phép Apache-2.0</div></footer>
+<script>
+// đã đăng nhập / đã học thử trên máy này thì vào thẳng app
+try { if (localStorage.getItem('zhuli:mode') === 'guest' || Object.keys(localStorage).some(k => k.startsWith('firebase:authUser'))) document.querySelectorAll('[data-app]').forEach(a => { a.href = 'app/'; if (a.classList.contains('sm')) a.textContent = 'Học tiếp'; }); } catch (e) {}
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+</script>
+</body>
+</html>

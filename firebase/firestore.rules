@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// ZhùLǐ 助理 — quy tắc bảo mật Firestore.
+// Dán toàn bộ file này vào Firebase Console → Firestore Database → Rules → Publish.
+//
+// Mô hình dữ liệu: mỗi người một tài liệu
+//   users/{uid}   { data: {...tiến độ, thẻ ôn, sổ câu}, updatedAt, name, email }
+// Chỉ chính chủ (đã đăng nhập, đúng uid) mới đọc / ghi được tài liệu của mình.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt', 'name', 'email'])
+        && request.resource.data.data is map
+        && request.resource.data.updatedAt is number;
+    }
+  }
+}
