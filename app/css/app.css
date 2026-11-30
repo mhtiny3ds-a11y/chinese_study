@@ -272,7 +272,13 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
 .feedback.warn .msg b{color:color-mix(in srgb,var(--gold) 45%,var(--ink))}
 .sentence{font-family:var(--f-zh);font-weight:600;font-size:28px;line-height:1.45;text-align:center}
 .diff span{border-radius:4px;padding:0 1px}
+.diff span{transition:color .2s,background-color .2s}
+#sr-py span{padding:0}
 .diff .hit{color:var(--jade)}
+.py .diff .hit{color:var(--jade)}
+.speak.mic.on{white-space:normal;line-height:1.25}
+.micmeter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.micmeter i{display:block;height:100%;background:var(--jade);transition:width .08s}
 .diff .miss{color:var(--wrong);background:var(--wrong-soft)}
 .score{font-family:var(--f-display);font-weight:800;font-size:22px}
 .blur{filter:blur(8px);user-select:none;cursor:pointer}

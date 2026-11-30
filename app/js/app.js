@@ -481,33 +481,84 @@ function pResult() {
 /* ---------- shadowing ---------- */
 function pShadow() {
   const p = UI.play, it = p.items[p.i], text = plain(it[0]);
-  const sr = p.sr;
+  const sr = p.sr, showTxt = !p.hide || p.reveal;
   return `${ptop((p.i + 1) / p.items.length)}
   <div class="row between"><span class="eyebrow">Shadowing ${p.i + 1}/${p.items.length}${it[3] ? ' · ' + esc(it[3]) : ''}</span>
     <span class="row" style="gap:6px"><button class="chip ${p.hide ? 'on' : ''}" data-act="shHide" style="min-height:34px">${p.hide ? '🙈 Đang ẩn chữ' : '👁️ Ẩn chữ'}</button></span></div>
   <section class="card flash" style="gap:10px">
-    <div class="sentence ${p.hide && !p.reveal ? 'blur' : ''}" data-act="shReveal">${sr ? diffHtml(sr.m) : esc(text)}</div>
-    ${!p.hide || p.reveal ? `<div class="py">${esc(it[1])}</div><div class="vi">${esc(it[2])}</div>` : '<p class="tiny muted b">Chỉ nghe — chạm vào để hiện chữ</p>'}
+    <div class="sentence ${p.hide && !p.reveal && !sr ? 'blur' : ''}" data-act="shReveal">${srHz(text, p)}</div>
+    ${showTxt || sr ? `<div class="py">${srPy(it[1], text, p)}</div><div class="vi">${esc(it[2])}</div>` : '<p class="tiny muted b">Chỉ nghe — chạm vào để hiện chữ</p>'}
   </section>
   <div class="ctrls">${spk(text, '', '▶ Nghe')}${spk(text, 'slow', '🐢 Chậm').replace('data-act="say"', 'data-act="saySlow"')}<button class="speak" data-act="rep3" data-t="${esc(text)}" style="background:var(--jade);box-shadow:0 4px 0 color-mix(in srgb,var(--jade) 60%,#000)">🔁 ×3</button>
-  ${ZH.srOk() ? `<button class="speak mic ${p.listening ? 'on' : ''}" data-act="mic" data-t="${esc(text)}">🎤 ${p.listening ? 'Đang nghe…' : 'Nói thử'}</button>` : ''}</div>
-  ${sr ? `<div class="card center stack" style="gap:4px"><span class="score" style="color:${sr.m.score >= .8 ? 'var(--jade)' : sr.m.score >= .5 ? 'var(--gold)' : 'var(--wrong)'}">${Math.round(sr.m.score * 100)}% khớp</span><span class="tiny muted b">Máy nghe được: <span class="zh">${esc(sr.heard)}</span></span></div>` : ''}
-  ${sr && sr.err ? `<p class="note warn">${esc(sr.err)}</p>` : ''}
-  <p class="tiny muted b center">Nghe 1 lần → nói to theo cùng lúc với giọng mẫu → lặp lại đến khi trôi chảy.${ZH.srOk() ? '' : ' (Trình duyệt này chưa hỗ trợ chấm phát âm — dùng Chrome trên Android/máy tính.)'}</p>
+  ${micBtn(p, 'mic', 'Đọc & chấm', text)}</div>
+  ${micPanel(p)}
+  ${sr ? `<div class="card center stack" style="gap:4px"><span class="score" style="font-size:30px;color:${sr.m.score >= .8 ? 'var(--jade)' : sr.m.score >= .5 ? 'var(--gold)' : 'var(--wrong)'}">${Math.round(sr.m.score * 100)}% chính xác</span><span class="tiny muted b">Đúng ${sr.m.hit.filter(Boolean).length}/${sr.m.chars.length} chữ · máy nghe được: <span class="zh">${esc(sr.heard)}</span></span><span class="tiny muted b">${sr.m.score >= .8 ? 'Tốt lắm! Sang câu tiếp hoặc đọc lại cho trôi chảy hơn.' : 'Chữ màu đỏ là chỗ máy chưa nghe đúng — nghe mẫu rồi đọc lại.'}</span></div>` : ''}
+  <p class="tiny muted b center">Nghe mẫu → chạm 🎤 rồi đọc to → <b>chạm lại nút khi đọc xong</b> để chấm điểm. Chữ sẽ chuyển xanh khi bạn đọc đúng.</p>
   <div class="feedback"><div class="in"><div class="row"><button class="btn ghost" data-act="shPrev" ${p.i ? '' : 'disabled'}>←</button><button class="btn block" data-act="shNext">${p.i + 1 < p.items.length ? 'Câu tiếp →' : 'Hoàn thành ✓'}</button></div></div></div>`;
 }
 const diffHtml = m => `<span class="diff">${m.chars.map((c, i) => `<span class="${m.hit[i] ? 'hit' : 'miss'}">${esc(c)}</span>`).join('')}</span>`;
-async function doMic(text) {
-  const p = UI.play; if (!p || p.listening) return;
-  p.listening = true; p.sr = null; render();
-  try {
-    const alts = await ZH.listen();
-    const best = alts.map(h => ({ heard: h, m: ZH.lcsMarks(h, text) })).sort((a, b) => b.m.score - a.m.score)[0];
-    if (UI.play === p) p.sr = best;
-  } catch (e) {
-    if (UI.play === p) p.sr = { heard: '—', m: ZH.lcsMarks('', text), err: e.message === 'not-allowed' ? 'Bạn chưa cho phép dùng micro. Hãy bật quyền micro cho trang này.' : 'Không nghe rõ. Hãy nói gần micro hơn và thử lại.' };
+
+/* ---------- micro: nghe liên tục, chạm lại khi đọc xong ---------- */
+// trạng thái chữ i: kết quả cuối (hit/miss) hoặc đang nghe (chỉ tô xanh chữ đã đúng)
+function srMarks(text, p) {
+  if (p.sr && p.sr.m) return { m: p.sr.m, fin: true };
+  if (p.listening && p.live) return { m: ZH.lcsMarks(p.live, text), fin: false };
+  return null;
+}
+const markCls = (st, i) => !st ? '' : st.m.hit[i] ? 'hit' : st.fin ? 'miss' : '';
+// chữ Hán: mỗi chữ (trừ dấu câu) một span đánh số theo ZH.clean
+function srHz(text, p) {
+  const st = srMarks(text, p); let ci = 0;
+  return `<span class="diff" id="sr-hz">${[...text].map(ch => ZH.clean(ch) ? `<span data-ci="${ci}" class="${markCls(st, ci++)}">${esc(ch)}</span>` : esc(ch)).join('')}</span>`;
+}
+// pinyin: mỗi âm tiết ứng với một chữ Hán
+function pyMap(py, text) {
+  const parts = ZH.pySyllables(py), n = [...ZH.clean(text)].length, k = parts.filter(x => x.syl).length;
+  let j = 0;
+  return parts.map(x => x.syl ? { t: x.t, ci: k === n ? j++ : Math.min(n - 1, Math.floor(j++ * n / k)) } : { t: x.t });
+}
+function srPy(py, text, p) {
+  const st = srMarks(text, p);
+  return `<span class="diff" id="sr-py">${pyMap(py, text).map(x => x.ci == null ? esc(x.t) : `<span data-ci="${x.ci}" class="${markCls(st, x.ci)}">${esc(x.t)}</span>`).join('')}</span>`;
+}
+const MICLBL = { starting: '⏳ Đang mở micro…', listening: '🎤 Đang nghe… chạm khi đọc xong', speech: '🎙️ Đang nghe… chạm khi đọc xong', stopping: '⏳ Đang chấm điểm…' };
+const micBtn = (p, act, label, t) => `<button type="button" class="speak mic ${p.listening ? 'on' : ''}" id="mic-btn" data-act="${act}"${t ? ` data-t="${esc(t)}"` : ''}>${p.listening ? MICLBL[p.listening] || MICLBL.listening : '🎤 ' + label}</button>`;
+function micPanel(p) {
+  if (p.listening) return `<p class="center tiny muted b" id="mic-live">${p.live ? `Máy đang nghe: <span class="zh">${esc(p.live)}</span>` : p.listening === 'starting' ? 'Đang mở micro…' : 'Hãy đọc to câu trên. Đọc xong thì chạm nút 🎤 một lần nữa.'}</p>`;
+  if (p.micErr) {
+    const t = UI.micTest;
+    return `<div class="note warn stack" style="gap:6px"><b>⚠️ ${esc(ZH.srErrText(p.micErr))}</b>
+      ${['no-speech', 'empty', 'audio-capture', 'network', 'err'].includes(p.micErr) ? `<button class="btn sm ghost" data-act="micTest" ${t && t.run ? 'disabled' : ''}>🔧 Kiểm tra micro (3 giây)</button>` : ''}
+      ${t ? `<div class="micmeter"><i id="mic-lvl" style="width:${Math.round((t.lvl || 0) * 100)}%"></i></div><span class="tiny b">${esc(t.msg || 'Hãy nói to vài tiếng…')}</span>` : ''}</div>`;
   }
-  if (UI.play === p) { p.listening = false; render(); }
+  return '';
+}
+// cập nhật tại chỗ khi đang nghe (không vẽ lại cả trang để nút không bị thay giữa lúc chạm)
+function micLive(p, text) {
+  const btn = document.getElementById('mic-btn'); if (btn) { btn.textContent = MICLBL[p.listening] || MICLBL.listening; btn.classList.add('on'); }
+  const live = document.getElementById('mic-live'); if (live) live.innerHTML = p.live ? `Máy đang nghe: <span class="zh">${esc(p.live)}</span>` : p.listening === 'starting' ? 'Đang mở micro…' : 'Hãy đọc to câu trên. Đọc xong thì chạm nút 🎤 một lần nữa.';
+  if (!text) return;
+  const st = srMarks(text, p);
+  document.querySelectorAll('#sr-hz [data-ci], #sr-py [data-ci]').forEach(el => { el.className = markCls(st, +el.dataset.ci); });
+}
+/* bắt đầu nghe; chạm lần nữa = đã đọc xong → dừng và chấm. onDone(alts) nhận các phương án văn bản. */
+function micToggle(text, onDone) {
+  const p = UI.play; if (!p) return;
+  if (p.mic) { p.mic.stop(); return; }
+  if (p.listening) return;
+  UI.micTest = null;
+  p.sr = null; p.micErr = null; p.live = ''; p.listening = 'starting';
+  if (!ZH.srOk()) { p.listening = false; p.micErr = 'nosr'; render(); return; }
+  render();
+  const s = ZH.listenSession({ onUpdate(t, state) { if (UI.play !== p || !p.mic) return; p.live = t; p.listening = state; micLive(p, text); } });
+  p.mic = s;
+  s.done.then(r => { if (UI.play === p) onDone(r.alts); })
+    .catch(e => { if (UI.play === p && e.message !== 'aborted') p.micErr = e.message || 'err'; })
+    .finally(() => { if (p.mic === s) p.mic = null; if (UI.play === p) { p.listening = false; p.live = ''; render(); } });
+}
+const bestMatch = (alts, text) => alts.map(h => ({ heard: h, m: ZH.lcsMarks(h, text) })).sort((a, b) => b.m.score - a.m.score)[0];
+function doMic(text) {
+  micToggle(text, alts => { UI.play.sr = bestMatch(alts, text); });
 }
 
 /* ---------- gõ câu ---------- */
@@ -600,7 +651,7 @@ function pScene() {
   <div class="tipbox">🎯 Ý cần trả lời: ${esc(t.hint)}</div>
   ${p.stage === 'ask' ? `<form data-form="scene" class="stack">
     <textarea class="input zh" id="sc-in" name="a" lang="zh-CN" rows="2" placeholder="Nói hoặc gõ câu trả lời bằng tiếng Trung…">${esc(p.answer || '')}</textarea>
-    <div class="row">${ZH.srOk() ? `<button type="button" class="speak mic ${p.listening ? 'on' : ''}" data-act="scMic">🎤 ${p.listening ? 'Đang nghe…' : 'Trả lời bằng giọng'}</button>` : ''}<button class="btn grow" type="submit">Xem câu mẫu</button></div>
+    <div class="row">${micBtn(p, 'scMic', 'Trả lời bằng giọng')}<button class="btn grow" type="submit">Xem câu mẫu</button></div>${micPanel(p)}
   </form>` : `<section class="card stack">
     ${m ? `<div class="row between"><span class="tiny muted b">Câu của bạn: <span class="zh">${esc(p.answer)}</span></span><span class="pill ${m.score >= .6 ? 'jade' : 'gold'}">${Math.round(m.score * 100)}% giống mẫu</span></div>` : ''}
     <span class="eyebrow">Câu mẫu</span><div class="row"><span class="zh grow" style="font-size:22px">${esc(t.a[0])}</span>${spk(t.a[0])}</div>
@@ -659,7 +710,7 @@ function newNum(p) {
   const cats = p.cats.length ? p.cats : Object.keys(NUMCATS), cat = pick(cats), gen = NUMCATS[cat];
   const item = gen(); const opts = [item]; let guard = 0;
   while (opts.length < 4 && guard++ < 50) { const o = gen(); if (!opts.some(x => x.show === o.show)) opts.push(o); }
-  p.item = item; p.cat = cat; p.opts = shuffle(opts); p.ans = null; p.picked = null; p.reveal = false; p.sr = null;
+  p.item = item; p.cat = cat; p.opts = shuffle(opts); p.ans = null; p.picked = null; p.reveal = false; p.sr = null; p.micErr = null;
 }
 function pNum() {
   const p = UI.play, it = p.item, a = p.ans;
@@ -669,7 +720,7 @@ function pNum() {
     <div class="opts">${p.opts.map((o, i) => `<button class="opt ${a ? (o === it ? 'ok' : p.picked === i ? 'no' : '') : ''}" data-act="numPick" data-i="${i}" ${a ? 'disabled' : ''}>${esc(o.show)}</button>`).join('')}</div>`;
   else body = `<p class="qtitle">Nói to bằng tiếng Trung</p><section class="card flash"><div class="hz md num" style="font-family:var(--f-display)">${esc(it.show)}</div>
     ${p.reveal ? `<div class="sentence">${p.sr ? diffHtml(p.sr.m) : esc(it.zh)}</div>${spk(it.zh, 'sm', '🔊 Nghe đáp án')}` : ''}</section>
-    <div class="ctrls">${ZH.srOk() ? `<button class="speak mic ${p.listening ? 'on' : ''}" data-act="numMic">🎤 ${p.listening ? 'Đang nghe…' : 'Nói'}</button>` : ''}${p.reveal ? '' : '<button class="btn sm ghost" data-act="numReveal">Xem đáp án</button>'}</div>
+    <div class="ctrls">${micBtn(p, 'numMic', 'Nói')}${p.reveal ? '' : '<button class="btn sm ghost" data-act="numReveal">Xem đáp án</button>'}</div>${micPanel(p)}
     ${p.sr ? `<p class="center score" style="color:${p.sr.m.score >= .8 ? 'var(--jade)' : 'var(--gold)'}">${Math.round(p.sr.m.score * 100)}% khớp · máy nghe: <span class="zh">${esc(p.sr.heard)}</span></p>` : ''}`;
   const fb = a || p.reveal ? `<div class="feedback ${a === 'no' ? 'no' : 'ok'}"><div class="in">${a ? `<div class="msg"><div class="grow"><b>${a === 'ok' ? '✅ Chính xác!' : '❌ Chưa đúng'}</b><span class="zh">${esc(it.zh)}</span> = ${esc(it.show)}</div>${spk(it.zh)}</div>` : ''}<button class="btn block jade" data-act="numNext">Câu tiếp →</button></div></div>` : '';
   return `${ptop(null, `Luyện số · đúng ${p.ok}/${p.n}`)}
@@ -772,11 +823,20 @@ const ACT = {
   // shadowing
   shHide() { const p = UI.play; p.hide = !p.hide; p.reveal = false; render(); },
   shReveal() { const p = UI.play; if (p.hide) { p.reveal = true; render(); } },
-  shPrev() { const p = UI.play; if (p.i) { p.i--; p.sr = null; p.reveal = false; render(); autoSpeak(); } },
-  shNext() { const p = UI.play; if (p.i + 1 < p.items.length) { p.i++; p.sr = null; p.reveal = false; render(); autoSpeak(); return; }
+  shPrev() { const p = UI.play; if (p.i) { p.i--; p.sr = null; p.micErr = null; p.reveal = false; render(); autoSpeak(); } },
+  shNext() { const p = UI.play; if (p.i + 1 < p.items.length) { p.i++; p.sr = null; p.micErr = null; p.reveal = false; render(); autoSpeak(); return; }
     finishStep(p.lid, 'shadow', 20); markDay('shadow'); save(); toast('🎉 Xong phần shadowing!');
     if (UI.chain === 'shadow') { UI.chain = null; endPlay(); } else openActivity('type', p.lid); },
   mic(e) { doMic(e.dataset.t); },
+  async micTest() {
+    const t = UI.micTest = { run: true, lvl: 0, msg: 'Hãy nói to vài tiếng vào micro…' }; render();
+    try {
+      const peak = await ZH.micTest(l => { t.lvl = l; const el = document.getElementById('mic-lvl'); if (el) el.style.width = Math.round(l * 100) + '%'; });
+      t.msg = peak < .06 ? 'Micro gần như không thu được âm thanh. Kiểm tra: tai nghe Bluetooth đang kết nối, ốp lưng che lỗ micro, hoặc ứng dụng khác đang dùng micro.'
+        : `Micro hoạt động tốt (mức to nhất ${Math.round(peak * 100)}%). Vậy lỗi nằm ở dịch vụ nhận giọng nói: cần Internet ổn định; Android hãy cập nhật ứng dụng Google và thêm tiếng Trung (普通话) vào Giọng nói; iPhone hãy bật Đọc chính tả.`;
+    } catch (e) { t.msg = ZH.srErrText(e.message); }
+    t.run = false; t.lvl = 0; render();
+  },
 
   // gõ câu
   tyHint() { UI.play.hint = true; render(); },
@@ -809,10 +869,8 @@ const ACT = {
   // phòng họp
   scene(e) { startPlay({ kind: 'scene', sid: e.dataset.id, i: 0, stage: 'ask', answer: '', showQ: false }); },
   scShowQ() { UI.play.showQ = !UI.play.showQ; render(); },
-  async scMic() { const p = UI.play; if (p.listening) return; p.listening = true; render();
-    try { const alts = await ZH.listen(); if (UI.play === p) p.answer = alts[0]; } catch (e) { if (UI.play === p) toast(e.message === 'not-allowed' ? 'Hãy cho phép dùng micro.' : 'Không nghe rõ, thử lại nhé.'); }
-    if (UI.play === p) { p.listening = false; render(); } },
-  scNext() { const p = UI.play, sc = SC(p.sid);
+  scMic() { micToggle('', alts => { UI.play.answer = alts[0]; }); },
+  scNext() { const p = UI.play, sc = SC(p.sid); p.micErr = null;
     if (p.i + 1 < sc.turns.length) { p.i++; p.stage = 'ask'; p.answer = ''; p.showQ = false; render(); autoSpeak(); return; }
     S.talks[sc.id] = (S.talks[sc.id] || 0) + 1; S.xp += 20; markDay('talk'); save(); toast('💼 Kết thúc buổi họp. +20 ⭐'); endPlay(); },
 
@@ -830,10 +888,7 @@ const ACT = {
   numCat(e) { const p = UI.play, k = e.dataset.k; p.cats = p.cats.includes(k) ? p.cats.filter(x => x !== k) : [...p.cats, k]; newNum(p); render(); autoSpeak(); },
   numPick(e) { const p = UI.play, i = +e.dataset.i; if (p.ans) return; p.picked = i; p.n++; const ok = p.opts[i] === p.item; if (ok) p.ok++; p.ans = ok ? 'ok' : 'no'; render(); },
   numReveal() { const p = UI.play; p.reveal = true; p.n++; render(); say(p.item.zh); },
-  async numMic() { const p = UI.play; if (p.listening) return; p.listening = true; render();
-    try { const alts = await ZH.listen(); const best = alts.map(h => ({ heard: h, m: ZH.lcsMarks(h, p.item.zh) })).sort((a, b) => b.m.score - a.m.score)[0]; if (UI.play === p) { p.sr = best; p.reveal = true; p.n++; if (best.m.score >= .8) p.ok++; } }
-    catch (e) { if (UI.play === p) toast('Không nghe rõ, thử lại nhé.'); }
-    if (UI.play === p) { p.listening = false; render(); } },
+  numMic() { const p = UI.play; micToggle(p.item.zh, alts => { const best = bestMatch(alts, p.item.zh); p.sr = best; p.reveal = true; p.n++; if (best.m.score >= .8) p.ok++; }); },
   numNext() { const p = UI.play; if (p.n && p.n % 10 === 0) { markDay('numbers'); S.xp += 10; save(); } newNum(p); render(); autoSpeak(); },
 
   // từ điển
@@ -883,6 +938,8 @@ document.addEventListener('click', ev => {
   const e = ev.target.closest('[data-act]'); if (!e) return;
   const a = e.dataset.act; if (a === 'restore' || a === 'aiOpen') { if (a === 'aiOpen') ACT.aiOpen(); return; }
   if (e.tagName === 'A' && a !== 'aiOpen') ev.preventDefault();
+  // thao tác khác trong lúc đang nghe → huỷ phiên nghe (tránh giọng mẫu lọt vào micro)
+  if (UI.play && UI.play.mic && !['mic', 'scMic', 'numMic'].includes(a)) { UI.play.mic.cancel(); UI.play.mic = null; }
   if (ACT[a]) { lastAct = Date.now(); ACT[a](e, ev); }
 });
 document.addEventListener('submit', async ev => {

@@ -30,20 +30,158 @@ const ZH = (() => {
   const ttsOk = () => 'speechSynthesis' in window;
   const voiceList = () => { loadVoices(); return voices.map(v => ({ id: v.voiceURI, name: `${v.name} (${v.lang})` })); };
 
-  /* ---------- nhận giọng nói (Chrome / Android / Safari) ---------- */
+  /* ---------- nhận giọng nói (Chrome / Android / Safari) ----------
+     Phiên nghe liên tục: nghe đến khi người học chạm nút lần nữa (đã đọc xong) hoặc hết giờ.
+     Android hay tự ngắt khi im lặng → tự khởi động lại; báo đúng nguyên nhân lỗi. */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const srOk = () => !!SR;
-  function listen() {
-    return new Promise((res, rej) => {
-      if (!SR) return rej(new Error('nosr'));
-      const r = new SR(); r.lang = 'zh-CN'; r.interimResults = false; r.maxAlternatives = 3;
-      let got = false;
-      r.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript); res(alts); };
-      r.onerror = e => { if (!got) rej(new Error(e.error || 'err')); };
-      r.onend = () => { if (!got) rej(new Error('nospeech')); };
-      try { r.start(); } catch (e) { rej(e); }
-      setTimeout(() => { try { r.stop(); } catch (e) {} }, 9000);
-    });
+  const UA = navigator.userAgent || '';
+  const inApp = /FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok|; wv\)/i.test(UA);
+  const isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // lời giải thích lỗi bằng tiếng Việt
+  function srErrText(code) {
+    switch (code) {
+      case 'nosr': return inApp
+        ? 'Trình duyệt trong ứng dụng (Zalo, Facebook…) không hỗ trợ nhận giọng nói. Hãy mở trang bằng Chrome (Android) hoặc Safari (iPhone).'
+        : 'Trình duyệt này không hỗ trợ nhận giọng nói. Hãy dùng Chrome trên Android hoặc Safari trên iPhone.';
+      case 'not-allowed': return isIOS
+        ? 'Chưa có quyền dùng micro. iPhone: Cài đặt → Safari → Micro → Cho phép (hoặc chạm "aA" trên thanh địa chỉ → Cài đặt trang web → Micro).'
+        : 'Chưa có quyền dùng micro. Chạm biểu tượng ổ khoá cạnh địa chỉ trang → Quyền → Micro → Cho phép, rồi tải lại trang.';
+      case 'service-not-allowed': return isIOS
+        ? 'iPhone đang tắt dịch vụ nhận giọng nói. Vào Cài đặt → Chung → Bàn phím → bật "Đọc chính tả"' + (standalone ? '; nếu vẫn lỗi, mở app bằng Safari thay vì biểu tượng ngoài màn hình chính.' : '.')
+        : 'Dịch vụ nhận giọng nói bị chặn. Kiểm tra quyền micro của trình duyệt và ứng dụng Google trong Cài đặt điện thoại.';
+      case 'audio-capture': return 'Không mở được micro. Có thể ứng dụng khác (gọi điện, ghi âm, Zalo) đang giữ micro — hãy tắt chúng rồi thử lại.';
+      case 'network': return 'Mất kết nối tới máy chủ nhận giọng nói. Chức năng này cần Internet — kiểm tra Wi-Fi/4G rồi thử lại.';
+      case 'language-not-supported': return 'Thiết bị chưa hỗ trợ nhận tiếng Trung. Android: mở ứng dụng Google → Cài đặt → Giọng nói → Ngôn ngữ → thêm 中文 (普通话).';
+      case 'no-speech': return 'Micro không thu được tiếng nói nào. Hãy nói to, rõ, cách micro khoảng 10–20 cm, ngay sau khi nút chuyển sang "Đang nghe".';
+      case 'empty': return 'Micro có thu âm nhưng máy không nhận ra câu tiếng Trung nào. Hãy đọc chậm và rõ hơn, rồi thử lại.';
+      case 'busy': return 'Micro đang bận. Đợi 1–2 giây rồi chạm lại.';
+      default: return 'Nhận giọng nói gặp lỗi (' + code + '). Hãy thử lại; nếu vẫn lỗi, tải lại trang.';
+    }
+  }
+  let active = null;
+  /* listenSession({ onUpdate(text, state), maxMs }) → { stop(), cancel(), done: Promise<{ alts:[text…] }> }
+     state: 'starting' | 'listening' | 'speech' | 'stopping' */
+  function listenSession(opt = {}) {
+    const onUpdate = opt.onUpdate || (() => {});
+    const maxMs = opt.maxMs || 45000;
+    let resolve, reject;
+    const done = new Promise((a, b) => { resolve = a; reject = b; });
+    if (!SR) { reject(new Error('nosr')); return { stop() {}, cancel() {}, done }; }
+    if (active) active.cancel();
+    stop(); // tắt giọng đọc mẫu để không lẫn vào micro
+    let finals = [];       // văn bản đã chốt của các lượt trước (khi Android tự ngắt rồi bật lại)
+    let cur = { fin: [], interim: '', longest: '' }; // lượt hiện tại
+    let alts = [];         // các phương án của kết quả cuối
+    let stopping = false, cancelled = false, finished = false, lastErr = null, heardAudio = false, restarts = 0, rec = null;
+    const t0 = Date.now();
+    const text = () => finals.join('') + cur.fin.join('') + cur.interim;
+    const candidates = () => {
+      const base = finals.join('');
+      const c = [text(), base + cur.longest, ...alts.map(a => base + a)];
+      return [...new Set(c.map(x => x.trim()).filter(Boolean))];
+    };
+    const finish = () => {
+      if (finished) return; finished = true; clearTimeout(maxT); clearTimeout(stopT);
+      if (active === api) active = null;
+      const c = candidates();
+      if (cancelled) reject(new Error('aborted'));
+      else if (c.length) resolve({ alts: c });
+      else reject(new Error(lastErr && lastErr !== 'aborted' ? lastErr : heardAudio ? 'empty' : 'no-speech'));
+    };
+    const start = () => {
+      rec = new SR();
+      rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+      rec.onstart = () => onUpdate(text(), 'listening');
+      rec.onaudiostart = () => onUpdate(text(), 'listening');
+      rec.onsoundstart = rec.onspeechstart = () => { heardAudio = true; onUpdate(text(), 'speech'); };
+      rec.onresult = e => {
+        heardAudio = true;
+        const fin = [], longest = []; let interim = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const r = e.results[i], t = r[0].transcript;
+          if (r.isFinal) { fin.push(t); if (i === e.results.length - 1 || i === e.resultIndex) alts = [...r].map(a => a.transcript); }
+          else interim += t;
+          longest.push(t);
+        }
+        // Android đôi khi lặp lại văn bản cũ trong mỗi kết quả → giữ thêm kết quả dài nhất để chấm điểm
+        cur = { fin, interim, longest: longest.sort((a, b) => b.length - a.length)[0] || '' };
+        onUpdate(text(), 'speech');
+      };
+      rec.onerror = e => { lastErr = e.error || 'err'; };
+      rec.onend = () => {
+        // gộp lượt vừa xong
+        const got = cur.fin.join('') + cur.interim;
+        if (got) finals.push(got);
+        cur = { fin: [], interim: '', longest: '' };
+        const fatal = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(lastErr);
+        if (!stopping && !fatal && Date.now() - t0 < maxMs && restarts < 12 && lastErr !== 'network') {
+          restarts++; lastErr = null;
+          try { start(); return; } catch (err) { lastErr = 'busy'; }
+        }
+        finish();
+      };
+      rec.start();
+    };
+    const maxT = setTimeout(() => api.stop(), maxMs);
+    let stopT = null;
+    const api = {
+      stop() { // người học đã đọc xong: dừng và lấy kết quả cuối cùng
+        if (stopping || finished) return; stopping = true; onUpdate(text(), 'stopping');
+        try { rec && rec.stop(); } catch (e) {}
+        stopT = setTimeout(() => { try { rec && rec.abort(); } catch (e) {} finish(); }, 2500); // Safari đôi khi không gọi onend
+      },
+      cancel() { stopping = true; cancelled = true; try { rec && rec.abort(); } catch (e) {} finish(); },
+      done,
+    };
+    try { start(); active = api; onUpdate('', 'starting'); }
+    catch (e) { finished = true; clearTimeout(maxT); reject(new Error(e && e.name === 'InvalidStateError' ? 'busy' : 'err')); }
+    return api;
+  }
+  // tương thích cũ: nghe một câu rồi tự dừng sau 9 giây
+  function listen() { const s = listenSession({ maxMs: 9000 }); return s.done.then(r => r.alts); }
+  // kiểm tra micro: đo âm lượng trong ~3 giây (không dùng chung lúc với nhận giọng nói)
+  async function micTest(onLevel) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nosr');
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { throw new Error(e.name === 'NotAllowedError' ? 'not-allowed' : e.name === 'NotFoundError' ? 'audio-capture' : 'audio-capture'); }
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+    try {
+      await ac.resume();
+      const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize); let peak = 0;
+      const t0 = Date.now();
+      while (Date.now() - t0 < 3000) {
+        await new Promise(r => setTimeout(r, 80));
+        an.getFloatTimeDomainData(buf);
+        let sum = 0; for (const v of buf) sum += v * v;
+        const lvl = Math.min(1, Math.sqrt(sum / buf.length) * 8);
+        peak = Math.max(peak, lvl); onLevel && onLevel(lvl);
+      }
+      return peak;
+    } finally { stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) {} }
+  }
+
+  /* ---------- tách pinyin thành âm tiết (để tô màu theo từng chữ Hán) ---------- */
+  const FOLD = { 'ü': 'v', 'Ü': 'v' };
+  const fold = s => [...s].map(ch => FOLD[ch] || ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()).join('');
+  const SYL = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:(?:iang|iong|uang|ueng|ang|eng|ing|ong)(?![aeiouv])|(?:ian|uan|van|an|en|in|un|vn)(?![aeiouv])|iao|uai|ai|ei|ao|ou|ia|ie|iu|ua|uo|ui|ue|ve|er(?![aeiouv])|a|o|e|i|u|v)|r(?![aeiouv]))/;
+  // trả về [{ t: chuỗi gốc, syl: true|false }]
+  function pySyllables(py) {
+    const out = [], src = [...String(py || '')], f = [...fold(src.join(''))];
+    let i = 0, plainBuf = '';
+    const flush = () => { if (plainBuf) { out.push({ t: plainBuf, syl: false }); plainBuf = ''; } };
+    while (i < src.length) {
+      const acro = /[0-9]/.test(src[i]) || (/[A-Z]/.test(src[i]) && /[A-Z0-9]/.test(src[i + 1] || ''));
+      const m = !acro && /[a-z]/.test(f[i]) ? SYL.exec(f.slice(i).join('')) : null;
+      if (m && m[0].length) { flush(); out.push({ t: src.slice(i, i + m[0].length).join(''), syl: true }); i += m[0].length; }
+      else if (/[0-9A-Z]/.test(src[i])) { flush(); let j = i; while (j < src.length && /[0-9A-Z]/.test(src[j])) { out.push({ t: src[j], syl: true }); j++; } i = j; }
+      else { plainBuf += src[i]; i++; }
+    }
+    flush();
+    return out;
   }
 
   /* ---------- số → chữ Hán ---------- */
@@ -103,5 +241,5 @@ const ZH = (() => {
     return { chars: b, hit, score };
   }
 
-  return { speak, stop, ttsOk, voiceList, srOk, listen, num, int, parsePy, checkPy, clean, lcsMarks };
+  return { speak, stop, ttsOk, voiceList, srOk, listen, listenSession, srErrText, micTest, pySyllables, num, int, parsePy, checkPy, clean, lcsMarks };
 })();
