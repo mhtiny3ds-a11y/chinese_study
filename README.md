@@ -26,7 +26,7 @@ Giao diện kế thừa **Lumi English** (một cột kiểu ứng dụng, thẻ
 - **Tài khoản**: Google hoặc email (Firebase Auth), dữ liệu ở Firestore `users/{uid}`; hoặc học ở chế độ khách (localStorage) — đăng nhập sau sẽ đưa tiến độ lên đám mây. Sao lưu/khôi phục file JSON, lịch nhắc `.ics`, PWA cài lên màn hình chính, giao diện sáng/tối.
 
 ## Cài Firebase (để bật đăng nhập)
-Làm theo [`firebase/HUONG-DAN-FIREBASE.md`](firebase/HUONG-DAN-FIREBASE.md), rồi dán cấu hình vào `app/js/firebase-config.js`. Chưa cấu hình thì app chạy chế độ "trên máy này".
+Làm theo [`firebase/HUONG-DAN-FIREBASE.md`](firebase/HUONG-DAN-FIREBASE.md). Dự án đang dùng: `zhuli-cc514` (cấu hình trong `app/js/firebase-config.js`).
 
 ## Cấu trúc
 ```
