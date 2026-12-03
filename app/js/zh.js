@@ -241,5 +241,97 @@ const ZH = (() => {
     return { chars: b, hit, score };
   }
 
-  return { speak, stop, ttsOk, voiceList, srOk, listen, listenSession, srErrText, micTest, pySyllables, num, int, parsePy, checkPy, clean, lcsMarks };
+  /* ---------- chấm phát âm theo ÂM (pinyin), không theo mặt chữ ----------
+     Máy nhận giọng nói trả về chữ Hán; nếu người học nói đúng âm mà máy chọn chữ đồng âm khác
+     thì vẫn tính đúng. Bỏ qua mọi dấu câu, đổi số Ả Rập (3, 12…) thành chữ, gộp văn bản bị lặp,
+     và điểm = số chữ của câu mẫu được nói đúng / tổng số chữ câu mẫu (nói thừa không bị trừ). */
+  const PP = () => window.pinyinPro || null;
+  const isHan = ch => /[㐀-鿿]/.test(ch);
+  const toNum = s => { const p = parsePy(s); return p.base + (p.tones[0] || 0); }; // 'hǎo' → 'hao3'
+  const baseOf = s => s.replace(/[0-9]$/, '');
+  const normNum = x => { x = String(x).toLowerCase().replace(/ü|u:/g, 'v').replace(/5$/, '0'); return /\d$/.test(x) ? x : x + '0'; };
+  // số trong câu máy nghe được → chữ Hán (12.5 → 十二点五, 3 → 三); % → 百分之…
+  const numToHan = s => String(s || '').replace(/(\d+(?:\.\d+)?)\s*%/g, (_, n) => '百分之' + num(n)).replace(/\d+(?:\.\d+)?/g, n => num(n));
+  // âm đọc (dạng 'hao3') có thể có của một chữ Hán
+  const readCache = {};
+  function readings(ch) {
+    if (readCache[ch]) return readCache[ch];
+    const pp = PP(); let r = [];
+    if (pp && isHan(ch)) {
+      try { r = pp.polyphonic(ch, { toneType: 'num', type: 'array' })[0] || []; } catch (e) {}
+      if (!r.length) try { r = [pp.pinyin(ch, { toneType: 'num' })]; } catch (e) {}
+    }
+    return (readCache[ch] = r.filter(Boolean).map(normNum));
+  }
+  // âm của từng chữ trong câu mẫu, lấy từ pinyin đi kèm (chuẩn nhất); lệch số âm tiết thì nhờ thư viện
+  function targetSyl(chars, py) {
+    const syl = py ? pySyllables(py).filter(x => x.syl).map(x => toNum(x.t)) : [];
+    if (syl.length === chars.length) return syl;
+    const pp = PP();
+    if (pp) try { const a = pp.pinyin(chars.join(''), { toneType: 'num', type: 'array' }); if (a.length === chars.length) return a.map(normNum); } catch (e) {}
+    return chars.map(ch => (readings(ch)[0] || ''));
+  }
+  // văn bản bị lặp (Android hay trả lại cả câu cũ): "ABCABC" → "ABC", "ABCABCD" → "ABCD"
+  function dedupe(a) {
+    for (let k = Math.floor(a.length / 2); k >= 2; k--) {
+      for (let i = 0; i + 2 * k <= a.length; i++) {
+        if (a.slice(i, i + k).join('') === a.slice(i + k, i + 2 * k).join('')) return dedupe(a.slice(0, i + k).concat(a.slice(i + 2 * k)));
+      }
+    }
+    return a;
+  }
+  // các đơn vị người học nói ra: chữ Hán → { ch, rd:[âm…] }; nếu gõ pinyin (chữ Latinh) → âm tiết
+  function heardUnits(heard) {
+    const s = numToHan(heard);
+    if (!/[㐀-鿿]/.test(s) && /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(s)) {
+      // gõ pinyin: không so thanh (gõ có dấu hay không đều được)
+      return pySyllables(s.replace(/[0-9]/g, ' ')).filter(x => x.syl).map(x => ({ ch: '', rd: [toNum(x.t)], typed: true }));
+    }
+    return [...clean(s)].map(ch => ({ ch, rd: readings(ch) }));
+  }
+  /* match(heard, targetHz, targetPy) → { chars:[chữ mẫu], syl:[âm mẫu], hit:[bool], tone:[bool], score }
+     hit[j]  = chữ thứ j được nói đúng âm;  tone[j] = đúng âm nhưng có thể sai thanh (tô vàng) */
+  function match(heard, targetHz, targetPy) {
+    const b = [...clean(targetHz)], tsyl = targetSyl(b, targetPy), units = heardUnits(heard);
+    // thử cả bản gốc lẫn bản đã gộp chữ lặp (câu mẫu có thể lặp thật: 欢迎欢迎), lấy kết quả tốt hơn
+    const r1 = matchUnits(units, b, tsyl);
+    if (units.length <= b.length || units.some(u => !u.ch)) return r1;
+    const d = dedupe(units.map(u => u.ch));
+    if (d.length === units.length) return r1;
+    const r2 = matchUnits(d.map(ch => ({ ch, rd: readings(ch) })), b, tsyl);
+    return r2.score > r1.score ? r2 : r1;
+  }
+  function matchUnits(a, b, tsyl) {
+    const m = a.length, n = b.length;
+    // 2 = khớp hoàn toàn, 1 = đúng âm khác thanh, 0 = sai
+    const eq = (u, j) => {
+      if (u.ch && u.ch === b[j]) return 2;
+      const t = tsyl[j]; if (!t) return 0;
+      if (u.rd.includes(t)) return 2;
+      const tb = baseOf(t);
+      if (!u.rd.some(r => baseOf(r) === tb)) return 0;
+      if (u.typed || /0$/.test(t) || u.rd.some(r => /0$/.test(r))) return 2; // gõ không dấu / thanh nhẹ: không bắt lỗi thanh
+      return 1;
+    };
+    const E = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => eq(a[i], j)));
+    // dãy con chung có trọng số (khớp hoàn toàn 2 điểm, đúng âm sai thanh 1 điểm)
+    const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = Math.max(E[i][j] ? L[i + 1][j + 1] + E[i][j] : 0, L[i + 1][j], L[i][j + 1]);
+    const hit = new Array(n).fill(false), tone = new Array(n).fill(false);
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+      if (E[i][j] && L[i][j] === L[i + 1][j + 1] + E[i][j]) { hit[j] = true; tone[j] = E[i][j] === 1; i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    }
+    const pts = hit.reduce((s, h, k) => s + (h ? (tone[k] ? 0.75 : 1) : 0), 0);
+    return { chars: b, syl: tsyl, hit, tone, score: n ? pts / n : 0 };
+  }
+  // chữ Hán → pinyin có dấu (để hiện "máy nghe được" khi đang học bằng pinyin)
+  function toPy(s) {
+    const pp = PP(); s = numToHan(s);
+    if (!pp) return s;
+    try { return pp.pinyin(s.replace(/[，。？！、]/g, ' '), { toneType: 'symbol' }).replace(/\s+/g, ' ').trim(); } catch (e) { return s; }
+  }
+
+  return { speak, stop, ttsOk, voiceList, srOk, listen, listenSession, srErrText, micTest, pySyllables, num, int, parsePy, checkPy, clean, lcsMarks, match, toPy };
 })();

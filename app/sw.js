@@ -1,6 +1,6 @@
 /* ZhùLǐ service worker: lưu sẵn vỏ ứng dụng để mở được khi mất mạng. */
-const CACHE = 'zhuli-app-v3';
-const SHELL = ['./', 'index.html', 'css/app.css?v=3', 'js/firebase-config.js?v=3', 'js/data.js?v=3', 'js/zh.js?v=3', 'js/app.js?v=3', 'js/cloud.js?v=3', 'vendor/firebase.js',
+const CACHE = 'zhuli-app-v4';
+const SHELL = ['./', 'index.html', 'css/app.css?v=4', 'js/firebase-config.js?v=4', 'js/data.js?v=4', 'js/zh.js?v=4', 'js/app.js?v=4', 'js/cloud.js?v=4', 'vendor/firebase.js', 'vendor/pinyin-pro.js',
   'manifest.webmanifest', 'icon.svg', 'favicon.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/baloo2-normal-600-800-vietnamese.woff2', 'fonts/baloo2-normal-600-800-latin.woff2', 'fonts/baloo2-normal-600-800-latin-ext.woff2',
   'fonts/nunito-normal-500-800-vietnamese.woff2', 'fonts/nunito-normal-500-800-latin.woff2', 'fonts/nunito-normal-500-800-latin-ext.woff2'];

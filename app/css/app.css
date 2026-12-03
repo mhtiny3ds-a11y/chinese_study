@@ -339,3 +339,13 @@ textarea.input{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.5
 .aiprompt{font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--surface-2);border-radius:12px;padding:10px;font-weight:600;color:var(--ink-2)}
 .sumgrid{display:flex;flex-direction:column;gap:10px}
 .sumgrid .field label{color:var(--red)}
+
+/* chế độ học bằng pinyin (chưa hiện chữ Hán) */
+.hz.py-big{font-family:var(--f-display);font-weight:800;color:var(--red);font-size:44px;letter-spacing:0;line-height:1.2;overflow-wrap:anywhere}
+.hz.py-big.md{font-size:34px}
+.sentence.py-sent{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.5;color:var(--ink)}
+.sentence.py-sent .diff .hit{color:var(--jade)}
+.diff .hit.tone,.py .diff .hit.tone,.sentence.py-sent .diff .hit.tone{color:color-mix(in srgb,var(--gold) 60%,var(--ink));background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.scene.locked{opacity:.6}
+.scene.locked .hd .ic{filter:grayscale(1)}
+.phrase-tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
